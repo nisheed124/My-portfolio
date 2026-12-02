@@ -202,10 +202,7 @@ export const Hero: React.FC = () => {
 
       // 11. Blue shape glow
       gsap.to('.hero-blue-shape', {
-        filter: [
-          'drop-shadow(0 0 8px rgba(37,99,235,0.15))',
-          'drop-shadow(0 0 28px rgba(37,99,235,0.45))',
-        ],
+        filter: 'drop-shadow(0 0 8px rgba(37,99,235,0.15)) drop-shadow(0 0 28px rgba(37,99,235,0.45))',
         duration: 4,
         repeat: -1,
         yoyo: true,

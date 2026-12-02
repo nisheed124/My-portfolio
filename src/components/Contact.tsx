@@ -20,13 +20,14 @@ export const Contact: React.FC = () => {
     message: '',
   });
 
+  // Contact section animations
   useEffect(() => {
     const ctx = gsap.context(() => {
       const timeline = gsap.timeline({
         scrollTrigger: {
           trigger: sectionRef.current,
-          start: 'top 80%',
-          toggleActions: 'play none none reverse',
+          start: 'top 90%',
+          toggleActions: 'play none none none',
         },
       });
 
@@ -79,8 +80,8 @@ export const Contact: React.FC = () => {
           ease: 'power2.out',
           scrollTrigger: {
             trigger: cardRef.current,
-            start: 'top 65%',
-            toggleActions: 'play none none reverse',
+            start: 'top 90%',
+            toggleActions: 'play none none none',
           },
         }
       );
@@ -89,6 +90,7 @@ export const Contact: React.FC = () => {
     return () => ctx.revert();
   }, []);
 
+  // Form submission
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setSubmitted(true);
@@ -111,7 +113,7 @@ export const Contact: React.FC = () => {
     <section
       id="contact"
       ref={sectionRef}
-      className="relative w-full text-gray-100 py-28 px-6 md:px-16 lg:px-24 flex flex-col items-center justify-center overflow-hidden border-t border-white/5"
+      className="relative w-full text-gray-100 pt-16 pb-28 px-6 md:pt-20 md:pb-36 md:px-16 lg:px-24 flex flex-col items-center justify-center overflow-hidden border-t border-white/5"
     >
       {/* Section Title */}
       <div
@@ -137,6 +139,7 @@ export const Contact: React.FC = () => {
 
       {/* Contact Details */}
       <div className="relative w-full max-w-4xl z-10">
+        {/* WhatsApp */}
         <a
           href={WHATSAPP_URL}
           target="_blank"
@@ -169,6 +172,7 @@ export const Contact: React.FC = () => {
           </span>
         </a>
 
+        {/* Phone */}
         <a
           href={`tel:+${SITE.phone}`}
           className="contact-item glass glass-hover mb-8 flex items-center gap-4 rounded-3xl px-6 py-5 md:px-8 relative z-10 transition-transform duration-300 hover:-translate-y-1"

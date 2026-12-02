@@ -5,7 +5,6 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import {
   BarChart3,
   Code2,
-  Dumbbell,
   GraduationCap,
   ChevronDown,
   Sparkles,
@@ -43,19 +42,6 @@ const experiences = [
   {
     id: 3,
     number: '03',
-    category: 'PRACTICAL EXPERIENCE',
-    title: 'Gym Trainer',
-    organization: 'Local Gym',
-    period: 'Practical Experience',
-    description:
-      'Gained practical experience in a gym environment and developed an understanding of fitness training and gym operations.',
-    skills: ['Fitness', 'Training', 'Discipline'],
-    icon: Dumbbell,
-    theme: 'cyan',
-  },
-  {
-    id: 4,
-    number: '04',
     category: 'CURRENT JOURNEY',
     title: 'MBA – Business Development',
     organization: 'Lovely Professional University',
@@ -71,14 +57,12 @@ const experiences = [
 const themes: Record<string, string> = {
   blue: 'from-blue-950 via-[#102744] to-[#081525] border-blue-400/30',
   purple: 'from-purple-950 via-[#28183f] to-[#130d22] border-purple-400/30',
-  cyan: 'from-cyan-950 via-[#10353d] to-[#091d24] border-cyan-400/30',
   indigo: 'from-indigo-950 via-[#20244b] to-[#101329] border-indigo-400/30',
 };
 
 const iconThemes: Record<string, string> = {
   blue: 'bg-blue-400/15 text-blue-300',
   purple: 'bg-purple-400/15 text-purple-300',
-  cyan: 'bg-cyan-400/15 text-cyan-300',
   indigo: 'bg-indigo-400/15 text-indigo-300',
 };
 
@@ -89,33 +73,31 @@ export default function Experience() {
     const mm = gsap.matchMedia();
 
     // DESKTOP ANIMATION
-    mm.add('(min-width: 768px)', () => {
+    mm.add('(min-width: 1024px)', () => {
       const stage = document.querySelector('.experience-stage');
 
       const cards = gsap.utils.toArray<HTMLElement>(
         '.experience-desktop-card'
       );
 
-      if (!stage || cards.length !== 4) return;
+      if (!stage || cards.length !== 3) return;
 
       const reduceMotion = window.matchMedia(
         '(prefers-reduced-motion: reduce)'
       ).matches;
 
-      // Final 2-column layout positions
+      // Final three-column layout positions
       const finalPositions = [
-        { x: -280, y: -205 },
-        { x: 280, y: -205 },
-        { x: -280, y: 205 },
-        { x: 280, y: 205 },
+        { x: -380, y: 0 },
+        { x: 0, y: 0 },
+        { x: 380, y: 0 },
       ];
 
       // Scattered collage positions
       const spreadPositions = [
-        { x: -330, y: 5, rotation: -8 },
-        { x: -110, y: -25, rotation: -3 },
-        { x: 110, y: 25, rotation: 4 },
-        { x: 330, y: -5, rotation: 8 },
+        { x: -330, y: 15, rotation: -8 },
+        { x: 0, y: -25, rotation: 0 },
+        { x: 330, y: 15, rotation: 8 },
       ];
 
       if (reduceMotion) {
@@ -194,7 +176,7 @@ export default function Experience() {
         );
       });
 
-      // Settle into the final 2-column layout
+      // Settle into the final three-column layout
       cards.forEach((card, index) => {
         timeline.to(
           card,
@@ -216,8 +198,8 @@ export default function Experience() {
       };
     });
 
-    // MOBILE ANIMATION
-    mm.add('(max-width: 767px)', () => {
+    // TABLET AND MOBILE ANIMATION
+    mm.add('(max-width: 1023px)', () => {
       const cards = gsap.utils.toArray<HTMLElement>(
         '.experience-mobile-card'
       );
@@ -263,16 +245,15 @@ export default function Experience() {
   return (
     <section
       id="experience"
-      className="relative overflow-hidden bg-[#080b15] px-5 py-24 text-white sm:px-8 lg:px-16"
+      className="relative overflow-hidden bg-[#080b15] px-5 pt-16 pb-14 text-white sm:px-8 lg:px-16"
     >
       {/* Background lighting */}
       <div className="pointer-events-none absolute left-1/4 top-20 h-96 w-96 rounded-full bg-blue-600/10 blur-[140px]" />
       <div className="pointer-events-none absolute bottom-10 right-1/4 h-96 w-96 rounded-full bg-purple-600/10 blur-[140px]" />
 
-      <div className="relative mx-auto max-w-6xl">
-
+      <div className="relative mx-auto max-w-7xl">
         {/* Heading */}
-        <div className="mb-14">
+        <div className="mb-10">
           <div className="mb-5 flex items-center gap-3">
             <span className="h-px w-10 bg-cyan-400" />
             <span className="text-xs font-semibold tracking-[0.35em] text-cyan-400">
@@ -290,10 +271,9 @@ export default function Experience() {
           </p>
         </div>
 
-        {/* DESKTOP: Collage animation */}
-        <div className="experience-stage relative hidden h-[850px] md:block">
-          <div className="absolute left-1/2 top-1/2 h-[390px] w-[min(90%,520px)] -translate-x-1/2 -translate-y-1/2">
-
+        {/* DESKTOP: Three-card collage animation */}
+        <div className="experience-stage relative hidden h-[500px] lg:block">
+          <div className="absolute left-1/2 top-1/2 h-[390px] w-[min(31%,360px)] -translate-x-1/2 -translate-y-1/2">
             {experiences.map((item) => {
               const Icon = item.icon;
               const isOpen = openCard === item.id;
@@ -301,12 +281,11 @@ export default function Experience() {
               return (
                 <article
                   key={item.id}
-                  className={`experience-desktop-card absolute inset-0 overflow-hidden rounded-3xl border bg-gradient-to-br ${themes[item.theme]} p-7 shadow-2xl shadow-black/60`}
+                  className={`experience-desktop-card absolute inset-0 overflow-hidden rounded-3xl border bg-gradient-to-br ${themes[item.theme]} p-5 shadow-2xl shadow-black/60`}
                 >
                   <div className="pointer-events-none absolute -right-16 -top-16 h-52 w-52 rounded-full bg-white/[0.07] blur-[70px]" />
 
                   <div className="relative flex h-full flex-col">
-
                     <div className="flex items-center justify-between">
                       <div className={`flex h-12 w-12 items-center justify-center rounded-2xl ${iconThemes[item.theme]}`}>
                         <Icon size={25} />
@@ -322,7 +301,7 @@ export default function Experience() {
                         {item.category}
                       </p>
 
-                      <h3 className="text-2xl font-bold leading-tight text-white">
+                      <h3 className="text-xl font-bold leading-tight text-white">
                         {item.title}
                       </h3>
 
@@ -379,8 +358,8 @@ export default function Experience() {
           </div>
         </div>
 
-        {/* MOBILE: Separate cards */}
-        <div className="experience-mobile-list grid grid-cols-1 gap-6 md:hidden">
+        {/* TABLET AND MOBILE: Separate cards */}
+        <div className="experience-mobile-list grid grid-cols-1 gap-6 lg:hidden">
           {experiences.map((item) => {
             const Icon = item.icon;
             const isOpen = openCard === item.id;
@@ -452,7 +431,7 @@ export default function Experience() {
         </div>
 
         {/* Footer */}
-        <div className="mt-12 flex items-center justify-between border-t border-white/10 pt-6">
+        <div className="mt-8 flex items-center justify-between border-t border-white/10 pt-6">
           <span className="text-[10px] tracking-[0.25em] text-slate-600">
             MY JOURNEY · MY GROWTH
           </span>

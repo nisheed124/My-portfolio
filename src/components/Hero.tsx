@@ -1,345 +1,759 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import { gsap } from 'gsap';
-import { ArrowUpRight, Sparkles } from 'lucide-react';
-import { HERO } from '../data/portfolioData';
+import {
+  ArrowUpRight,
+  BarChart3,
+  Linkedin,
+  Github,
+  Mail,
+} from 'lucide-react';
 
 const ROTATING_ROLES = [
-  'Aspiring Business Analyst',
-  'Interested in Human Resources',
   'Data & Marketing Enthusiast',
+  'Interested in Human Resources',
+  'Aspiring Business Analyst',
 ];
 
-const contourPaths = [
-  'M-100 170 C100 20 240 260 430 120 S760 30 940 160 S1240 300 1540 100',
-  'M-100 200 C100 50 250 290 440 150 S770 60 950 190 S1250 330 1540 130',
-  'M-100 230 C110 80 260 320 450 180 S780 90 960 220 S1260 360 1540 160',
-  'M-100 260 C120 110 270 350 460 210 S790 120 970 250 S1270 390 1540 190',
-  'M-100 290 C130 140 280 380 470 240 S800 150 980 280 S1280 420 1540 220',
-  'M-100 320 C140 170 290 410 480 270 S810 180 990 310 S1290 450 1540 250',
-  'M-100 350 C150 200 300 440 490 300 S820 210 1000 340 S1300 480 1540 280',
-  'M-100 380 C160 230 310 470 500 330 S830 240 1010 370 S1310 510 1540 310',
-  'M-100 410 C170 260 320 500 510 360 S840 270 1020 400 S1320 540 1540 340',
-  'M-100 440 C180 290 330 530 520 390 S850 300 1030 430 S1330 570 1540 370',
-  'M-100 470 C190 320 340 560 530 420 S860 330 1040 460 S1340 600 1540 400',
-  'M-100 500 C200 350 350 590 540 450 S870 360 1050 490 S1350 630 1540 430',
-  'M-100 530 C210 380 360 620 550 480 S880 390 1060 520 S1360 660 1540 460',
-  'M-100 560 C220 410 370 650 560 510 S890 420 1070 550 S1370 690 1540 490',
-  'M-100 590 C230 440 380 680 570 540 S900 450 1080 580 S1380 720 1540 520',
-  'M-100 620 C240 470 390 710 580 570 S910 480 1090 610 S1390 750 1540 550',
-  'M-100 650 C250 500 400 740 590 600 S920 510 1100 640 S1400 780 1540 580',
-  'M-100 680 C260 530 410 770 600 630 S930 540 1110 670 S1410 810 1540 610',
-  'M-100 710 C270 560 420 800 610 660 S940 570 1120 700 S1420 840 1540 640',
-  'M-100 740 C280 590 430 830 620 690 S950 600 1130 730 S1430 870 1540 670',
-];
+const glassButton =
+  'group inline-flex items-center justify-center gap-3 rounded-full border border-white/70 bg-white/25 px-8 py-5 font-bold text-slate-900 backdrop-blur-xl shadow-lg shadow-blue-500/10 transition-all duration-300 hover:-translate-y-2 hover:scale-[1.03] hover:border-blue-300 hover:bg-blue-600/90 hover:text-white hover:shadow-xl hover:shadow-blue-500/30 active:scale-95';
 
 export const Hero: React.FC = () => {
   const sectionRef = useRef<HTMLElement>(null);
   const [roleIndex, setRoleIndex] = useState(0);
 
-  // Rotate professional roles
+  // Rotate professional titles
   useEffect(() => {
-    const reducedMotion = window.matchMedia(
+    const reduced = window.matchMedia(
       '(prefers-reduced-motion: reduce)'
     ).matches;
 
-    if (reducedMotion) return;
+    if (reduced) return;
 
-    const interval = window.setInterval(() => {
+    const timer = window.setInterval(() => {
       setRoleIndex((previous) =>
         (previous + 1) % ROTATING_ROLES.length
       );
     }, 2800);
 
-    return () => window.clearInterval(interval);
+    return () => window.clearInterval(timer);
   }, []);
 
-  // Entrance and topographic animations
+  // Main GSAP animations
   useEffect(() => {
     const section = sectionRef.current;
     if (!section) return;
 
-    const reducedMotion = window.matchMedia(
+    const reduced = window.matchMedia(
       '(prefers-reduced-motion: reduce)'
     ).matches;
 
-    const context = gsap.context(() => {
-      if (reducedMotion) return;
+    const ctx = gsap.context(() => {
+      if (reduced) {
+        gsap.set(
+          '.hero-content, .hero-portrait, .hero-button, .hero-social',
+          { opacity: 1, clearProps: 'all' }
+        );
+        return;
+      }
 
       const timeline = gsap.timeline({
-        defaults: { ease: 'power3.out' },
-      });
-
-      timeline
-        .fromTo(
-          '.hero-content',
-          { opacity: 0, x: -35 },
-          { opacity: 1, x: 0, duration: 1 }
-        )
-        .fromTo(
-          '.hero-kicker',
-          { opacity: 0, y: 15 },
-          { opacity: 1, y: 0, duration: 0.6 },
-          '-=0.6'
-        )
-        .fromTo(
-          '.hero-heading',
-          { opacity: 0, y: 30 },
-          { opacity: 1, y: 0, duration: 0.8 },
-          '-=0.3'
-        )
-        .fromTo(
-          '.hero-details',
-          { opacity: 0, y: 18 },
-          { opacity: 1, y: 0, duration: 0.7, stagger: 0.15 },
-          '-=0.4'
-        );
-
-      // Animate contour lines
-      gsap.to('.terrain-line', {
-        strokeDashoffset: -180,
-        duration: 18,
-        repeat: -1,
-        ease: 'none',
-        stagger: {
-          each: 0.12,
-          from: 'random',
+        defaults: {
+          ease: 'power3.out',
         },
       });
 
-      // Gentle terrain movement
-      gsap.to('.terrain-group', {
-        x: 18,
-        y: -12,
-        duration: 8,
+      // Initial states
+      gsap.set('.hero-badge', { opacity: 0, y: 25 });
+      gsap.set('.hero-name-part', {
+        opacity: 0,
+        y: 70,
+        rotateX: -35,
+      });
+      gsap.set('.hero-identity', { opacity: 0, y: 25 });
+      gsap.set('.hero-role-container', { opacity: 0, y: 20 });
+      gsap.set('.hero-tagline', { opacity: 0, y: 25 });
+      gsap.set('.hero-button', {
+        opacity: 0,
+        y: 35,
+        scale: 0.94,
+      });
+      gsap.set('.hero-social', {
+        opacity: 0,
+        y: 20,
+        scale: 0.8,
+      });
+      gsap.set('.hero-portrait', {
+        opacity: 0,
+        x: 100,
+        scale: 0.9,
+        transformOrigin: 'center bottom',
+      });
+
+      // 1. Badge entrance
+      timeline.to('.hero-badge', {
+        opacity: 1,
+        y: 0,
+        duration: 0.8,
+      });
+
+      // 2. Cinematic name reveal
+      timeline.to(
+        '.hero-name-part',
+        {
+          opacity: 1,
+          y: 0,
+          rotateX: 0,
+          duration: 1,
+          stagger: 0.16,
+          ease: 'power4.out',
+        },
+        '-=0.35'
+      );
+
+      // 3. Education and identity
+      timeline.to(
+        '.hero-identity',
+        {
+          opacity: 1,
+          y: 0,
+          duration: 0.8,
+        },
+        '-=0.5'
+      );
+
+      // 4. Rotating role
+      timeline.to(
+        '.hero-role-container',
+        {
+          opacity: 1,
+          y: 0,
+          duration: 0.7,
+        },
+        '-=0.4'
+      );
+
+      // 5. Tagline
+      timeline.to(
+        '.hero-tagline',
+        {
+          opacity: 1,
+          y: 0,
+          duration: 0.8,
+        },
+        '-=0.3'
+      );
+
+      // 6. Buttons
+      timeline.to(
+        '.hero-button',
+        {
+          opacity: 1,
+          y: 0,
+          scale: 1,
+          duration: 0.8,
+          stagger: 0.15,
+        },
+        '-=0.25'
+      );
+
+      // 7. Social icons
+      timeline.to(
+        '.hero-social',
+        {
+          opacity: 1,
+          y: 0,
+          scale: 1,
+          duration: 0.65,
+          stagger: 0.12,
+        },
+        '-=0.35'
+      );
+
+      // 8. Portrait entrance
+      gsap.to('.hero-portrait', {
+        opacity: 1,
+        x: 0,
+        scale: 1,
+        duration: 1.6,
+        delay: 0.25,
+        ease: 'power3.out',
+      });
+
+      // 9. Continuous portrait floating
+      gsap.to('.hero-portrait', {
+        y: -10,
+        duration: 4,
+        repeat: -1,
+        yoyo: true,
+        ease: 'sine.inOut',
+        delay: 1.8,
+      });
+
+      // 10. Blue diagonal shape movement
+      gsap.to('.hero-blue-shape', {
+        y: -18,
+        x: -8,
+        duration: 6,
         repeat: -1,
         yoyo: true,
         ease: 'sine.inOut',
       });
 
-      // Red tracking points
-      gsap.to('.terrain-point', {
-        opacity: 0.25,
-        scale: 1.8,
-        transformOrigin: 'center',
-        duration: 1.8,
+      // 11. Blue shape glow
+      gsap.to('.hero-blue-shape', {
+        filter: [
+          'drop-shadow(0 0 8px rgba(37,99,235,0.15))',
+          'drop-shadow(0 0 28px rgba(37,99,235,0.45))',
+        ],
+        duration: 4,
         repeat: -1,
         yoyo: true,
-        stagger: 0.6,
         ease: 'sine.inOut',
       });
 
-      // Background atmospheric glow
-      gsap.to('.hero-background-glow', {
-        opacity: 0.65,
-        scale: 1.15,
+      // 12. Original background glow
+      gsap.to('.hero-blue-glow', {
+        scale: 1.18,
+        x: -25,
+        y: -20,
+        duration: 7,
+        repeat: -1,
+        yoyo: true,
+        ease: 'sine.inOut',
+      });
+
+      // 13. Wave animation
+      gsap.to('.hero-wave', {
+        y: -7,
         duration: 5,
         repeat: -1,
         yoyo: true,
         ease: 'sine.inOut',
       });
 
-      // Red scanning beam
-      gsap.to('.terrain-scan', {
-        x: 1200,
-        opacity: 0,
+      // 14. Floating background orbs
+      gsap.to('.hero-orb-one', {
+        x: 90,
+        y: -65,
+        scale: 1.35,
+        opacity: 0.85,
+        duration: 8,
+        repeat: -1,
+        yoyo: true,
+        ease: 'sine.inOut',
+      });
+
+      gsap.to('.hero-orb-two', {
+        x: -75,
+        y: 55,
+        scale: 1.3,
+        opacity: 0.85,
+        duration: 10,
+        repeat: -1,
+        yoyo: true,
+        ease: 'sine.inOut',
+      });
+
+      gsap.to('.hero-orb-three', {
+        x: 55,
+        y: 65,
+        scale: 0.8,
+        opacity: 0.8,
         duration: 7,
         repeat: -1,
-        repeatDelay: 3,
+        yoyo: true,
+        ease: 'sine.inOut',
+      });
+
+      gsap.to('.hero-orb-four', {
+        x: -60,
+        y: -70,
+        scale: 1.25,
+        opacity: 0.8,
+        duration: 9,
+        repeat: -1,
+        yoyo: true,
+        ease: 'sine.inOut',
+      });
+
+      // 15. Rotating energy rings
+      gsap.to('.hero-orbit-one', {
+        rotation: 360,
+        duration: 24,
+        repeat: -1,
+        ease: 'none',
+      });
+
+      gsap.to('.hero-orbit-two', {
+        rotation: -360,
+        duration: 35,
+        repeat: -1,
+        ease: 'none',
+      });
+
+      gsap.to('.hero-orbit-three', {
+        rotation: 360,
+        duration: 28,
+        repeat: -1,
+        ease: 'none',
+      });
+
+      // 16. Orbit ring breathing effect
+      gsap.to('.hero-orbit-one', {
+        scale: 1.12,
+        opacity: 0.85,
+        duration: 4,
+        repeat: -1,
+        yoyo: true,
+        ease: 'sine.inOut',
+      });
+
+      gsap.to('.hero-orbit-two', {
+        scale: 0.92,
+        opacity: 0.65,
+        duration: 5,
+        repeat: -1,
+        yoyo: true,
+        ease: 'sine.inOut',
+      });
+
+      // 17. Glowing points around the rings
+      gsap.to('.hero-orbit-dot-one', {
+        rotation: 360,
+        duration: 12,
+        repeat: -1,
+        ease: 'none',
+      });
+
+      gsap.to('.hero-orbit-dot-two', {
+        rotation: -360,
+        duration: 16,
+        repeat: -1,
+        ease: 'none',
+      });
+
+      // 18. Floating particles
+      gsap.utils.toArray<HTMLElement>('.hero-particle').forEach(
+        (particle, index) => {
+          gsap.to(particle, {
+            x: index % 2 === 0 ? 45 : -45,
+            y: index % 2 === 0 ? -110 : 110,
+            scale: index % 3 === 0 ? 1.7 : 1.3,
+            opacity: 0.95,
+            duration: 3.5 + (index % 5),
+            repeat: -1,
+            yoyo: true,
+            ease: 'sine.inOut',
+            delay: index * 0.25,
+          });
+        }
+      );
+
+      // 19. Moving light streaks
+      gsap.to('.hero-light-streak-one', {
+        x: 320,
+        opacity: 0.85,
+        duration: 5,
+        repeat: -1,
+        repeatDelay: 1,
         ease: 'power1.inOut',
       });
+
+      gsap.to('.hero-light-streak-two', {
+        x: -260,
+        opacity: 0.8,
+        duration: 6,
+        repeat: -1,
+        repeatDelay: 1,
+        ease: 'power1.inOut',
+      });
+
+      // 20. Wide moving light beam
+      gsap.to('.hero-beam', {
+        x: 500,
+        rotation: 12,
+        opacity: 0.7,
+        duration: 7,
+        repeat: -1,
+        repeatDelay: 1,
+        yoyo: true,
+        ease: 'sine.inOut',
+      });
+
+      // 21. Animated gradient
+      gsap.to('.hero-gradient-motion', {
+        backgroundPosition: '100% 100%',
+        duration: 12,
+        repeat: -1,
+        yoyo: true,
+        ease: 'sine.inOut',
+      });
+
+      // 22. Moving grid
+      gsap.to('.hero-grid', {
+        backgroundPosition: '80px 80px',
+        duration: 12,
+        repeat: -1,
+        yoyo: true,
+        ease: 'none',
+      });
+
+      // 23. Pulsing sparkle stars
+      gsap.utils.toArray<HTMLElement>('.hero-sparkle').forEach(
+        (sparkle, index) => {
+          gsap.to(sparkle, {
+            scale: index % 2 === 0 ? 1.8 : 0.65,
+            opacity: index % 2 === 0 ? 1 : 0.25,
+            rotation: 180,
+            duration: 2 + (index % 3),
+            repeat: -1,
+            yoyo: true,
+            ease: 'sine.inOut',
+            delay: index * 0.2,
+          });
+        }
+      );
+
+      // 24. Rotating decorative light
+      gsap.to('.hero-light-ring', {
+        rotation: 360,
+        duration: 45,
+        repeat: -1,
+        ease: 'none',
+      });
+
     }, section);
 
-    return () => context.revert();
+    return () => ctx.revert();
+  }, []);
+
+  // Animate rotating title
+  useEffect(() => {
+    const section = sectionRef.current;
+    if (!section) return;
+
+    const reduced = window.matchMedia(
+      '(prefers-reduced-motion: reduce)'
+    ).matches;
+
+    if (reduced) return;
+
+    const element = section.querySelector('.hero-role');
+
+    if (!element) return;
+
+    gsap.fromTo(
+      element,
+      { opacity: 0, y: 12, filter: 'blur(5px)' },
+      {
+        opacity: 1,
+        y: 0,
+        filter: 'blur(0px)',
+        duration: 0.55,
+        ease: 'power3.out',
+      }
+    );
+  }, [roleIndex]);
+
+  // Mouse interaction and parallax
+  useEffect(() => {
+    const section = sectionRef.current;
+    if (!section) return;
+
+    const reduced = window.matchMedia(
+      '(prefers-reduced-motion: reduce)'
+    ).matches;
+
+    if (reduced) return;
+
+    const handleMouseMove = (event: MouseEvent) => {
+      const rect = section.getBoundingClientRect();
+
+      const x = (event.clientX - rect.left) / rect.width - 0.5;
+      const y = (event.clientY - rect.top) / rect.height - 0.5;
+
+      gsap.to('.hero-blue-glow', {
+        x: x * 25,
+        y: y * 20,
+        duration: 1.4,
+        overwrite: 'auto',
+      });
+
+      gsap.to('.hero-orb-one', {
+        x: x * 50,
+        y: y * 35,
+        duration: 1.6,
+        overwrite: 'auto',
+      });
+
+      gsap.to('.hero-orb-two', {
+        x: x * -35,
+        y: y * -25,
+        duration: 1.8,
+        overwrite: 'auto',
+      });
+
+      gsap.to('.hero-portrait', {
+        x: x * -8,
+        duration: 1.2,
+        overwrite: 'auto',
+      });
+    };
+
+    section.addEventListener('mousemove', handleMouseMove);
+
+    return () => {
+      section.removeEventListener('mousemove', handleMouseMove);
+    };
   }, []);
 
   return (
     <section
       ref={sectionRef}
       id="home"
-      className="relative isolate flex min-h-[calc(100vh-5.5rem)] items-center overflow-hidden bg-[#08090d] lg:min-h-screen"
+      className="relative isolate flex min-h-[calc(100vh-5rem)] items-center overflow-hidden bg-white lg:min-h-screen"
     >
-      {/* Original full-screen portrait background */}
+      {/* Animated gradient background */}
       <div
-        className="absolute inset-0 z-0 bg-cover bg-center bg-no-repeat"
-        style={{
-          backgroundImage: `url("${HERO.image}")`,
-          backgroundPosition: 'center center',
-        }}
-        role="img"
-        aria-label={HERO.imageAlt}
+        className="hero-gradient-motion pointer-events-none absolute inset-0 z-0 bg-gradient-to-br from-white via-blue-50 to-blue-100/80"
+        style={{ backgroundSize: '200% 200%' }}
       />
 
-      {/* Dark overlay for text readability */}
-      <div className="absolute inset-0 z-[1] bg-gradient-to-r from-[#08090d]/95 via-[#100407]/85 via-45% to-[#100407]/30" />
-      <div className="absolute inset-0 z-[1] bg-black/15" />
-
-      {/* Atmospheric red glow */}
-      <div className="hero-background-glow pointer-events-none absolute -left-40 top-1/4 z-[2] h-[450px] w-[450px] rounded-full bg-red-700/25 opacity-40 blur-[130px]" />
-
-      {/* Topographic terrain effect */}
+      {/* Futuristic moving grid */}
       <div
-        className="pointer-events-none absolute inset-0 z-[3] overflow-hidden"
-        aria-hidden="true"
-      >
-        <svg
-          className="h-full w-full"
-          viewBox="0 0 1440 900"
-          preserveAspectRatio="xMidYMid slice"
-          fill="none"
-        >
-          <defs>
-            <linearGradient id="terrainGradient" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stopColor="#ffffff" stopOpacity="0.08" />
-              <stop offset="45%" stopColor="#ffffff" stopOpacity="0.65" />
-              <stop offset="100%" stopColor="#ef4444" stopOpacity="0.4" />
-            </linearGradient>
+        className="hero-grid pointer-events-none absolute inset-0 z-[1] opacity-[0.16]"
+        style={{
+          backgroundImage:
+            'linear-gradient(rgba(37,99,235,0.22) 1px, transparent 1px), linear-gradient(90deg, rgba(37,99,235,0.22) 1px, transparent 1px)',
+          backgroundSize: '55px 55px',
+          maskImage:
+            'radial-gradient(ellipse at center, black 10%, transparent 75%)',
+          WebkitMaskImage:
+            'radial-gradient(ellipse at center, black 10%, transparent 75%)',
+        }}
+      />
 
-            <radialGradient id="terrainRedGlow">
-              <stop offset="0%" stopColor="#ef4444" stopOpacity="0.5" />
-              <stop offset="100%" stopColor="#ef4444" stopOpacity="0" />
-            </radialGradient>
-          </defs>
+      {/* Large floating light orbs */}
+      <div className="hero-orb-one pointer-events-none absolute left-[32%] top-[10%] z-[2] h-80 w-80 rounded-full bg-blue-400/45 blur-[95px]" />
 
-          <g className="terrain-group">
-            {contourPaths.map((path, index) => (
-              <path
-                key={index}
-                className="terrain-line"
-                d={path}
-                stroke="url(#terrainGradient)"
-                strokeWidth={index % 4 === 0 ? 1.3 : 0.8}
-                strokeDasharray="8 12"
-                opacity={index % 3 === 0 ? 0.42 : 0.2}
-              />
-            ))}
+      <div className="hero-orb-two pointer-events-none absolute bottom-[8%] right-[5%] z-[2] h-[380px] w-[380px] rounded-full bg-cyan-400/40 blur-[110px]" />
 
-            {/* Red contour curves */}
-            <path
-              className="terrain-line"
-              d="M-50 570 C200 280 440 280 670 450 S1100 650 1490 250"
-              stroke="#ef4444"
-              strokeWidth="1.2"
-              strokeDasharray="10 14"
-              opacity="0.65"
-            />
+      <div className="hero-orb-three pointer-events-none absolute left-[5%] bottom-[18%] z-[2] h-72 w-72 rounded-full bg-indigo-400/35 blur-[100px]" />
 
-            <path
-              className="terrain-line"
-              d="M-50 700 C250 400 450 380 700 540 S1100 750 1490 400"
-              stroke="#ef4444"
-              strokeWidth="0.9"
-              strokeDasharray="8 16"
-              opacity="0.45"
-            />
+      <div className="hero-orb-four pointer-events-none absolute right-[30%] top-[40%] z-[2] h-64 w-64 rounded-full bg-sky-300/35 blur-[90px]" />
 
-            {/* Terrain tracking points */}
-            {[
-              { x: 240, y: 190 },
-              { x: 650, y: 320 },
-              { x: 1150, y: 160 },
-              { x: 900, y: 620 },
-              { x: 350, y: 720 },
-            ].map((point, index) => (
-              <g key={index}>
-                <circle
-                  cx={point.x}
-                  cy={point.y}
-                  r="28"
-                  fill="url(#terrainRedGlow)"
-                />
-                <circle
-                  className="terrain-point"
-                  cx={point.x}
-                  cy={point.y}
-                  r="4"
-                  fill="#ff4545"
-                />
-                <circle
-                  cx={point.x}
-                  cy={point.y}
-                  r="9"
-                  stroke="#ef4444"
-                  strokeWidth="0.8"
-                  opacity="0.55"
-                />
-              </g>
-            ))}
-          </g>
+      {/* Rotating energy rings */}
+      <div className="hero-orbit-one pointer-events-none absolute right-[10%] top-[12%] z-[3] h-[330px] w-[330px] rounded-full border-2 border-blue-400/35 shadow-[0_0_30px_rgba(59,130,246,0.12)]" />
 
-          {/* Scanning light */}
-          <g className="terrain-scan" opacity="0.35">
-            <path
-              d="M0 0 L0 900"
-              stroke="#ff4545"
-              strokeWidth="2"
-            />
-            <path
-              d="M-40 0 L40 0 L40 900 L-40 900 Z"
-              fill="#ef4444"
-              opacity="0.12"
-            />
-          </g>
-        </svg>
+      <div className="hero-orbit-two pointer-events-none absolute right-[6%] top-[7%] z-[3] h-[430px] w-[430px] rounded-full border border-cyan-400/30" />
+
+      <div className="hero-orbit-three pointer-events-none absolute left-[18%] bottom-[8%] z-[3] h-[260px] w-[260px] rounded-full border border-indigo-400/30" />
+
+      {/* Orbiting points */}
+      <div className="hero-orbit-dot-one pointer-events-none absolute right-[10%] top-[12%] z-[4] h-[330px] w-[330px] rounded-full border border-transparent">
+        <span className="absolute left-1/2 top-0 h-4 w-4 -translate-x-1/2 rounded-full bg-blue-500 shadow-[0_0_25px_8px_rgba(59,130,246,0.55)]" />
       </div>
 
+      <div className="hero-orbit-dot-two pointer-events-none absolute right-[6%] top-[7%] z-[4] h-[430px] w-[430px] rounded-full border border-transparent">
+        <span className="absolute right-0 top-1/2 h-3 w-3 -translate-y-1/2 rounded-full bg-cyan-500 shadow-[0_0_22px_7px_rgba(34,211,238,0.55)]" />
+      </div>
+
+      {/* Extra rotating decorative ring */}
+      <div className="hero-light-ring pointer-events-none absolute left-[38%] top-[25%] z-[2] h-44 w-44 rounded-full border border-dashed border-blue-400/25" />
+
+      {/* Main blue glow */}
+      <div className="hero-blue-glow pointer-events-none absolute right-[-8%] top-[28%] z-[3] h-[75%] w-[70%] rounded-[45%] bg-blue-100/80 blur-2xl" />
+
+      {/* Moving light streaks */}
+      <div className="hero-light-streak-one pointer-events-none absolute left-[-15%] top-[25%] z-[4] h-[3px] w-[35%] rotate-[-25deg] bg-gradient-to-r from-transparent via-blue-500/80 to-transparent opacity-50 blur-[1px]" />
+
+      <div className="hero-light-streak-two pointer-events-none absolute right-[-10%] top-[65%] z-[4] h-[3px] w-[30%] rotate-[-25deg] bg-gradient-to-r from-transparent via-cyan-500/80 to-transparent opacity-50 blur-[1px]" />
+
+      {/* Wide moving light beam */}
+      <div className="hero-beam pointer-events-none absolute left-[-25%] top-[-10%] z-[4] h-[120%] w-[18%] rotate-[-18deg] bg-gradient-to-r from-transparent via-white/65 to-transparent blur-2xl" />
+
+      {/* Glowing particles */}
+      <div className="pointer-events-none absolute inset-0 z-[5] overflow-hidden">
+        <span className="hero-particle absolute left-[8%] top-[20%] h-2 w-2 rounded-full bg-blue-500 shadow-[0_0_22px_7px_rgba(59,130,246,0.55)]" />
+        <span className="hero-particle absolute left-[18%] top-[45%] h-3 w-3 rounded-full bg-cyan-500 shadow-[0_0_24px_7px_rgba(34,211,238,0.55)]" />
+        <span className="hero-particle absolute left-[28%] top-[70%] h-2 w-2 rounded-full bg-blue-500 shadow-[0_0_22px_7px_rgba(59,130,246,0.5)]" />
+        <span className="hero-particle absolute left-[40%] top-[18%] h-2 w-2 rounded-full bg-indigo-500 shadow-[0_0_22px_7px_rgba(99,102,241,0.5)]" />
+        <span className="hero-particle absolute left-[50%] top-[80%] h-3 w-3 rounded-full bg-cyan-500 shadow-[0_0_24px_7px_rgba(34,211,238,0.5)]" />
+        <span className="hero-particle absolute left-[60%] top-[25%] h-2 w-2 rounded-full bg-blue-500 shadow-[0_0_22px_7px_rgba(59,130,246,0.5)]" />
+        <span className="hero-particle absolute left-[70%] top-[60%] h-3 w-3 rounded-full bg-indigo-500 shadow-[0_0_24px_7px_rgba(99,102,241,0.5)]" />
+        <span className="hero-particle absolute right-[8%] top-[22%] h-2 w-2 rounded-full bg-cyan-500 shadow-[0_0_22px_7px_rgba(34,211,238,0.5)]" />
+        <span className="hero-particle absolute right-[15%] bottom-[25%] h-3 w-3 rounded-full bg-blue-500 shadow-[0_0_24px_7px_rgba(59,130,246,0.5)]" />
+        <span className="hero-particle absolute right-[35%] top-[48%] h-2 w-2 rounded-full bg-sky-500 shadow-[0_0_20px_6px_rgba(56,189,248,0.5)]" />
+        <span className="hero-particle absolute left-[35%] bottom-[15%] h-2 w-2 rounded-full bg-indigo-500 shadow-[0_0_20px_6px_rgba(99,102,241,0.5)]" />
+        <span className="hero-particle absolute right-[25%] top-[12%] h-2 w-2 rounded-full bg-blue-500 shadow-[0_0_20px_6px_rgba(59,130,246,0.5)]" />
+      </div>
+
+      {/* Sparkle stars */}
+      <div className="pointer-events-none absolute inset-0 z-[5] overflow-hidden">
+        <span className="hero-sparkle absolute left-[15%] top-[30%] text-blue-500 text-2xl">✦</span>
+        <span className="hero-sparkle absolute left-[42%] top-[42%] text-cyan-500 text-xl">✧</span>
+        <span className="hero-sparkle absolute right-[15%] top-[35%] text-blue-500 text-2xl">✦</span>
+        <span className="hero-sparkle absolute right-[32%] bottom-[25%] text-indigo-500 text-xl">✧</span>
+        <span className="hero-sparkle absolute left-[25%] bottom-[25%] text-blue-500 text-xl">✦</span>
+        <span className="hero-sparkle absolute right-[45%] top-[15%] text-cyan-500 text-xl">✧</span>
+      </div>
+
+      {/* Large diagonal blue shape */}
+      <svg
+        className="pointer-events-none absolute right-0 top-[8%] z-[6] h-[88%] w-[67%]"
+        viewBox="0 0 900 850"
+        preserveAspectRatio="none"
+        fill="none"
+      >
+        <path
+          d="M300 850 L0 850 L220 480 Q280 360 410 290 L850 0 L900 0 L900 850 Z"
+          fill="#60A5FA"
+          opacity="0.2"
+        />
+
+        <path
+          className="hero-blue-shape"
+          d="M410 850 L110 850 L310 500 Q370 390 500 315 L900 45 L900 850 Z"
+          fill="#0866E9"
+        />
+      </svg>
+
+      {/* Portrait */}
+      <div className="pointer-events-none absolute bottom-0 right-[-2%] z-[7] flex h-[94%] w-[59%] items-end justify-end">
+        <img
+          src="/assets/media/nisheed-cutout.png"
+          alt="Nisheed T"
+          className="hero-portrait h-full w-full object-contain object-bottom"
+        />
+      </div>
+
+      {/* Left-side white gradient */}
+      <div className="pointer-events-none absolute inset-y-0 left-0 z-[8] w-[58%] bg-gradient-to-r from-white via-white/95 to-transparent" />
+
       {/* Main content */}
-      <div className="relative z-10 mx-auto flex w-full max-w-[1500px] items-center px-6 py-20 sm:px-10 md:px-14 lg:px-20">
-        <div className="hero-content w-full max-w-[760px]">
+      <div className="relative z-[9] mx-auto flex w-full max-w-[1500px] items-center px-6 py-20 sm:px-10 md:px-14 lg:px-20">
+        <div className="hero-content w-full max-w-[700px]">
 
-          <p className="hero-kicker mb-6 text-sm font-bold uppercase tracking-[0.28em] text-red-400 sm:text-base">
-            MBA • HR • DIGITAL MARKETING
-          </p>
-
-          <h1 className="hero-heading whitespace-nowrap text-[clamp(2.8rem,8vw,7rem)] font-extrabold leading-[0.98] tracking-[-0.055em] text-white">
-            NISHEED T<span className="text-red-500">.</span>
-          </h1>
-
-          <div className="hero-details mt-7 flex flex-wrap items-center gap-3 text-sm font-extrabold uppercase tracking-wide text-white sm:text-lg">
-            <span>MBA STUDENT</span>
-            <span className="text-red-500">/</span>
-            <span>BUSINESS ENTHUSIAST</span>
+          {/* MBA badge */}
+          <div className="hero-badge mb-8 inline-flex items-center rounded-full border border-blue-200/70 bg-blue-100/60 px-6 py-3 text-sm font-bold text-blue-700 shadow-md shadow-blue-500/5 backdrop-blur-xl sm:text-base">
+            MBA&nbsp; • &nbsp;HR&nbsp; • &nbsp;Digital Marketing
           </div>
 
+          {/* Name */}
+          <h1 className="flex flex-wrap items-center gap-x-3 whitespace-nowrap text-[clamp(2.8rem,7.5vw,7rem)] font-extrabold leading-none tracking-[-0.055em] text-slate-950">
+            <span className="hero-name-part inline-block">
+              NISHEED
+            </span>
+            <span className="hero-name-part inline-block text-blue-600">
+              T.
+            </span>
+          </h1>
+
+          {/* Education and identity */}
+          <div className="hero-identity mt-7 flex flex-wrap items-center gap-5 text-base font-extrabold text-slate-900 sm:text-xl">
+            <span>MBA Student</span>
+            <span className="text-blue-500">|</span>
+            <span>Business Enthusiast</span>
+          </div>
+
+          {/* Rotating role */}
           <div
-            className="hero-details mt-6 flex min-h-7 items-center gap-2 text-sm font-semibold text-red-400 sm:text-base"
+            className="hero-role-container mt-7 flex min-h-7 items-center gap-3 font-bold text-blue-600 sm:text-lg"
             aria-live="polite"
           >
-            <Sparkles size={17} />
-            <span key={roleIndex}>
+            <BarChart3 size={24} />
+            <span key={roleIndex} className="hero-role">
               {ROTATING_ROLES[roleIndex]}
             </span>
             <span className="animate-pulse">|</span>
           </div>
 
-          <p className="hero-details mt-6 max-w-xl text-base leading-8 text-gray-200 sm:text-lg">
-            {HERO.tagline}
+          {/* Tagline */}
+          <p className="hero-tagline mt-6 max-w-xl text-base leading-relaxed text-slate-700 sm:text-xl">
+            Connecting People, Creativity and Data to Create Business Impact.
           </p>
 
-          <div className="hero-details mt-9 flex flex-wrap gap-4">
+          {/* Glass buttons */}
+          <div className="mt-10 flex flex-wrap gap-5">
             <a
               href="#projects"
-              className="group inline-flex items-center gap-3 rounded-full border border-red-500 bg-red-600 px-8 py-4 text-sm font-bold uppercase tracking-wide text-white shadow-lg shadow-red-900/30 transition-all duration-300 hover:-translate-y-1 hover:bg-red-500 hover:shadow-red-500/40"
+              className={`${glassButton} hero-button border-blue-300/70 bg-blue-500/15`}
             >
               Explore My Work
               <ArrowUpRight
-                size={19}
-                className="transition-transform duration-300 group-hover:translate-x-1 group-hover:-translate-y-1"
+                size={21}
+                className="transition-transform duration-300 group-hover:-translate-y-1 group-hover:translate-x-1"
               />
             </a>
 
             <a
               href="#contact"
-              className="inline-flex items-center rounded-full border border-white/30 bg-black/25 px-8 py-4 text-sm font-bold uppercase tracking-wide text-white backdrop-blur-sm transition-all duration-300 hover:-translate-y-1 hover:border-red-400 hover:bg-red-950/50"
+              className={`${glassButton} hero-button`}
             >
-              Get In Touch
+              Get in Touch
+              <ArrowUpRight
+                size={20}
+                className="transition-transform duration-300 group-hover:-translate-y-1 group-hover:translate-x-1"
+              />
+            </a>
+          </div>
+
+          {/* Glass social buttons */}
+          <div className="mt-9 flex gap-5">
+            <a
+              href="https://www.linkedin.com/in/nisheed-t-928070333/"
+              target="_blank"
+              rel="noreferrer"
+              aria-label="LinkedIn"
+              className="hero-social rounded-2xl border border-white/80 bg-white/30 p-4 text-slate-900 shadow-lg shadow-blue-500/10 backdrop-blur-xl transition-all duration-300 hover:-translate-y-2 hover:scale-110 hover:border-blue-300 hover:bg-blue-600 hover:text-white hover:shadow-xl hover:shadow-blue-500/30"
+            >
+              <Linkedin size={23} />
+            </a>
+
+            <a
+              href="https://github.com/nisheed124"
+              target="_blank"
+              rel="noreferrer"
+              aria-label="GitHub"
+              className="hero-social rounded-2xl border border-white/80 bg-white/30 p-4 text-slate-900 shadow-lg shadow-blue-500/10 backdrop-blur-xl transition-all duration-300 hover:-translate-y-2 hover:scale-110 hover:border-blue-300 hover:bg-blue-600 hover:text-white hover:shadow-xl hover:shadow-blue-500/30"
+            >
+              <Github size={23} />
+            </a>
+
+            <a
+              href="mailto:nisheed124@gmail.com"
+              aria-label="Email"
+              className="hero-social rounded-2xl border border-white/80 bg-white/30 p-4 text-slate-900 shadow-lg shadow-blue-500/10 backdrop-blur-xl transition-all duration-300 hover:-translate-y-2 hover:scale-110 hover:border-blue-300 hover:bg-blue-600 hover:text-white hover:shadow-xl hover:shadow-blue-500/30"
+            >
+              <Mail size={23} />
             </a>
           </div>
         </div>
       </div>
 
-      {/* Bottom accent */}
-      <div className="absolute bottom-0 left-0 z-20 h-px w-full bg-gradient-to-r from-transparent via-red-500/70 to-transparent" />
+      {/* Animated curved wave */}
+      <svg
+        className="hero-wave pointer-events-none absolute bottom-0 left-0 z-[10] w-full"
+        viewBox="0 0 1440 190"
+        preserveAspectRatio="none"
+        fill="none"
+      >
+        <path
+          d="M0 65 C180 175 270 155 440 90 C600 28 690 100 850 140 C1050 195 1230 65 1440 55 L1440 190 L0 190 Z"
+          fill="#BFDBFE"
+        />
+        <path
+          d="M0 105 C200 195 300 165 470 115 C650 60 730 140 900 155 C1100 175 1280 95 1440 85 L1440 190 L0 190 Z"
+          fill="#DBEAFE"
+        />
+      </svg>
+
+      {/* Fade into next dark Stats section */}
+      <div
+        className="pointer-events-none absolute bottom-0 left-0 z-[11] h-32 w-full bg-gradient-to-b from-transparent via-[#08090d]/70 to-[#08090d] md:h-48"
+        aria-hidden="true"
+      />
     </section>
   );
 };

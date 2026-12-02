@@ -142,30 +142,21 @@ export const PORTFOLIO_PROJECTS: Project[] = [
     subtitle: 'Smart attendance and student management platform',
     category: 'Web Development',
     poster: '/assets/thumbnails/project-1-1.jpg',
-    description: 'A web-based attendance management system designed to help teachers and students manage attendance, leave applications, reports and communication.',
+    description:
+      'A web-based attendance management system designed to help teachers and students manage attendance, leave applications, reports and communication.',
     tags: ['React', 'Node.js', 'PostgreSQL', 'JavaScript'],
     repoUrl: 'https://github.com/nisheed124',
   },
   {
-    id: 'data-analytics',
+    id: 'deloitte-analytics',
     kind: 'software',
-    title: 'Data Analytics Project',
-    subtitle: 'Data analysis and visualization',
+    title: 'Deloitte Data Analytics Job Simulation',
+    subtitle: 'Manufacturing Downtime & Gender Pay Equality Analysis',
     category: 'Data Analytics',
-    poster: '/assets/thumbnails/project-2-1.jpg',
-    description: 'A data analytics project focused on analysing datasets and presenting meaningful insights using data analysis and visualization tools.',
-    tags: ['Excel', 'Tableau', 'Data Analytics'],
-    repoUrl: 'https://github.com/nisheed124',
-  },
-  {
-    id: 'deloitte-simulation',
-    kind: 'software',
-    title: 'Deloitte Data Analytics Simulation',
-    subtitle: 'Forage virtual job simulation',
-    category: 'Professional Development',
-    poster: '/assets/thumbnails/project-3-1.jpg',
-    description: 'Completed the Deloitte Australia Data Analytics Job Simulation on Forage in March 2026, covering practical data analysis and forensic technology tasks.',
-    tags: ['Excel', 'Tableau', 'Data Analytics'],
+    poster: '/assets/thumbnails/project-2-1.png',
+    description:
+      'Completed two practical tasks through the Deloitte Australia Data Analytics Job Simulation on Forage. Created a Tableau dashboard to analyse machine downtime across four factories and used Excel formulas to classify gender pay equality scores.',
+    tags: ['Tableau', 'Microsoft Excel', 'Data Analysis', 'Data Visualization'],
   },
 ];
 
@@ -217,9 +208,9 @@ export const CLIENT_STATS = [
   },
   {
     id: 'stat-3',
-    value: 3,
+    value: 2,
     suffix: '',
-    label: 'Projects & Activities',
+    label: 'Featured Projects',
   },
 ] as const;
 

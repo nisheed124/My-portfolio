@@ -1,10 +1,20 @@
 
-import { useLayoutEffect, useRef } from 'react';
-import gsap from 'gsap';
+import React, { useEffect, useRef, useState } from 'react';
+import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { Award, ArrowUpRight } from 'lucide-react';
+import {
+  Award,
+  ChevronLeft,
+  ChevronRight,
+  X,
+} from 'lucide-react';
 
 gsap.registerPlugin(ScrollTrigger);
+
+const eyCertificates = Array.from(
+  { length: 12 },
+  (_, index) => `/assets/certificates/EY${index + 1}.jpeg`
+);
 
 const certificates = [
   {
@@ -29,8 +39,21 @@ const certificates = [
 
 export function Certifications() {
   const sectionRef = useRef<HTMLElement>(null);
+  const [eyIndex, setEyIndex] = useState(0);
+  const [viewerImage, setViewerImage] = useState<string | null>(null);
+  const [viewerIsEY, setViewerIsEY] = useState(false);
 
-  useLayoutEffect(() => {
+  // Automatically change EY certificate every 3 seconds
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setEyIndex((previous) => (previous + 1) % 12);
+    }, 3000);
+
+    return () => clearInterval(interval);
+  }, []);
+
+  // GSAP animations
+  useEffect(() => {
     const ctx = gsap.context(() => {
       gsap.fromTo(
         '.cert-heading',
@@ -50,17 +73,10 @@ export function Certifications() {
 
       gsap.fromTo(
         '.cert-card',
-        {
-          opacity: 0,
-          x: (index) => index === 0 ? -65 : 65,
-          y: 45,
-          rotateY: (index) => index === 0 ? -8 : 8,
-        },
+        { opacity: 0, y: 45 },
         {
           opacity: 1,
-          x: 0,
           y: 0,
-          rotateY: 0,
           duration: 1.1,
           stagger: 0.2,
           ease: 'power3.out',
@@ -76,47 +92,53 @@ export function Certifications() {
     return () => ctx.revert();
   }, []);
 
-  const handleMouseMove = (
-    event: React.MouseEvent<HTMLDivElement>
-  ) => {
-    const card = event.currentTarget;
-    const rect = card.getBoundingClientRect();
+  // Close viewer with Escape key
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setViewerImage(null);
+      }
 
-    const x = (event.clientX - rect.left) / rect.width - 0.5;
-    const y = (event.clientY - rect.top) / rect.height - 0.5;
+      if (viewerImage && viewerIsEY) {
+        if (event.key === 'ArrowRight') {
+          nextEY();
+        }
 
-    gsap.to(card, {
-      rotateY: x * 7,
-      rotateX: -y * 7,
-      duration: 0.4,
-      ease: 'power2.out',
-      transformPerspective: 1000,
-    });
+        if (event.key === 'ArrowLeft') {
+          previousEY();
+        }
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [viewerImage, viewerIsEY]);
+
+  const previousEY = () => {
+    setEyIndex((previous) => (previous - 1 + 12) % 12);
   };
 
-  const handleMouseLeave = (
-    event: React.MouseEvent<HTMLDivElement>
-  ) => {
-    gsap.to(event.currentTarget, {
-      rotateX: 0,
-      rotateY: 0,
-      duration: 0.6,
-      ease: 'power3.out',
-    });
+  const nextEY = () => {
+    setEyIndex((previous) => (previous + 1) % 12);
+  };
+
+  const openCertificate = (image: string, isEY = false) => {
+    setViewerImage(image);
+    setViewerIsEY(isEY);
   };
 
   return (
     <section
       id="certifications"
       ref={sectionRef}
-      className="relative overflow-hidden bg-[#08090d] px-6 py-28 md:py-36"
+      className="relative overflow-hidden bg-[#08090d] px-6 pt-16 pb-12 md:pt-20 md:pb-14"
     >
       <div className="pointer-events-none absolute left-[-150px] top-1/3 h-80 w-80 rounded-full bg-blue-600/[0.06] blur-[130px]" />
 
-      <div className="relative mx-auto max-w-6xl">
+      <div className="relative mx-auto max-w-7xl">
 
         {/* Heading */}
-        <div className="cert-heading mb-16">
+        <div className="cert-heading mb-10">
           <p className="mb-5 text-xs tracking-[0.3em] text-blue-400">
             07 / CERTIFICATIONS & ACHIEVEMENTS
           </p>
@@ -131,47 +153,36 @@ export function Certifications() {
         </div>
 
         {/* Certificate Gallery */}
-        <div
-          className="cert-gallery grid grid-cols-1 items-start gap-10 md:grid-cols-2 md:gap-8"
-          style={{ perspective: '1200px' }}
-        >
+        <div className="cert-gallery grid grid-cols-1 items-start gap-8 md:grid-cols-2 lg:grid-cols-3">
+
+          {/* Deloitte and Cisco */}
           {certificates.map((cert) => (
             <div
               key={cert.number}
-              onMouseMove={handleMouseMove}
-              onMouseLeave={handleMouseLeave}
-              className="cert-card group relative rounded-2xl border border-white/10 bg-white/[0.025] p-4 transition-all duration-500 hover:-translate-y-2 hover:border-blue-400/40 hover:bg-white/[0.045] hover:shadow-[0_25px_70px_rgba(37,99,235,0.12)] md:p-5"
-              style={{ transformStyle: 'preserve-3d' }}
+              className="cert-card group relative rounded-2xl border border-white/10 bg-white/[0.025] p-4 transition-all duration-500 hover:-translate-y-2 hover:border-blue-400/40 hover:bg-white/[0.045] md:p-5"
             >
-              {/* Certificate image */}
-              <a
-                href={cert.image}
-                target="_blank"
-                rel="noopener noreferrer"
+              <button
+                type="button"
+                onClick={() => openCertificate(cert.image)}
                 aria-label={`View ${cert.title} certificate`}
-                className="block overflow-hidden rounded-xl border border-gray-200/10 bg-white"
+                className="block w-full cursor-zoom-in overflow-hidden rounded-xl border border-gray-200/10 bg-white"
               >
                 <img
                   src={cert.image}
                   alt={`${cert.organization} certificate`}
                   className={`${cert.ratio} w-full object-contain transition-transform duration-700 group-hover:scale-[1.025]`}
                 />
-              </a>
+              </button>
 
-              {/* Certificate details */}
               <div className="px-2 pb-2 pt-7">
                 <div className="mb-5 flex items-center justify-between">
                   <span className="text-xs tracking-[0.25em] text-blue-400">
                     CERTIFICATE {cert.number}
                   </span>
-
-                  <Award
-                    size={22}
-                    className="text-gray-500 transition-colors duration-300 group-hover:text-blue-400"
-                  />
+                  <Award size={22} className="text-gray-500" />
                 </div>
 
-                <h3 className="text-2xl font-semibold leading-tight text-white md:text-3xl">
+                <h3 className="text-2xl font-semibold leading-tight text-white">
                   {cert.title}
                 </h3>
 
@@ -183,38 +194,161 @@ export function Certifications() {
                   Issued by {cert.issuer}
                 </p>
 
-                <div className="mt-6 flex items-center justify-between border-t border-white/10 pt-5">
+                <div className="mt-6 flex items-center border-t border-white/10 pt-5">
                   <span className="text-xs tracking-widest text-gray-500">
                     {cert.date}
                   </span>
-
-                  <a
-                    href={cert.image}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 text-xs tracking-widest text-blue-400 transition-all duration-300 hover:gap-4"
-                  >
-                    VIEW
-                    <ArrowUpRight size={16} />
-                  </a>
+                  <span className="ml-auto text-xs tracking-widest text-blue-400">
+                    CLICK TO VIEW
+                  </span>
                 </div>
               </div>
             </div>
           ))}
+
+          {/* EY - 12 Certificates */}
+          <div className="cert-card group relative rounded-2xl border border-white/10 bg-white/[0.025] p-4 transition-all duration-500 hover:-translate-y-2 hover:border-blue-400/40 hover:bg-white/[0.045] md:p-5">
+
+            <button
+              type="button"
+              onClick={() => openCertificate(eyCertificates[eyIndex], true)}
+              aria-label="View EY certificate"
+              className="relative block w-full cursor-zoom-in overflow-hidden rounded-xl border border-gray-200/10 bg-white"
+            >
+              <img
+                src={eyCertificates[eyIndex]}
+                alt={`EY Certificate ${eyIndex + 1}`}
+                className="aspect-[16/9] w-full object-contain"
+              />
+
+              <span className="absolute bottom-3 right-3 rounded-full bg-black/80 px-3 py-1 text-xs text-white">
+                {eyIndex + 1} / 12
+              </span>
+            </button>
+
+            <div className="px-2 pb-2 pt-7">
+              <div className="mb-5 flex items-center justify-between">
+                <span className="text-xs tracking-[0.25em] text-blue-400">
+                  CERTIFICATES 03 / 12
+                </span>
+                <Award size={22} className="text-gray-500" />
+              </div>
+
+              <h3 className="text-2xl font-semibold leading-tight text-white">
+                EY Learning Programme
+              </h3>
+
+              <p className="mt-4 text-base text-gray-300">
+                Professional Learning & Development
+              </p>
+
+              <p className="mt-2 text-sm text-gray-500">
+                12 Certificates from the same programme
+              </p>
+
+              <div className="mt-6 flex items-center justify-between border-t border-white/10 pt-5">
+                <span className="text-xs font-semibold tracking-widest text-gray-400">
+                  {eyIndex + 1} / 12
+                </span>
+
+                <div className="flex items-center gap-3">
+                  <button
+                    type="button"
+                    onClick={previousEY}
+                    aria-label="Previous EY certificate"
+                    className="rounded-full border border-white/15 p-2 text-white transition hover:bg-blue-600"
+                  >
+                    <ChevronLeft size={19} />
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={nextEY}
+                    aria-label="Next EY certificate"
+                    className="rounded-full border border-white/15 p-2 text-white transition hover:bg-blue-600"
+                  >
+                    <ChevronRight size={19} />
+                  </button>
+                </div>
+
+                <span className="text-xs tracking-widest text-blue-400">
+                  AUTO SLIDE
+                </span>
+              </div>
+            </div>
+          </div>
+
         </div>
 
         {/* Footer */}
-        <div className="mt-16 flex items-center justify-between border-t border-white/10 pt-7">
+        <div className="mt-10 flex items-center justify-between border-t border-white/10 pt-7">
           <span className="text-xs tracking-[0.2em] text-gray-600">
             CONTINUOUS LEARNING
           </span>
 
           <span className="text-xs text-gray-600">
-            02 CERTIFICATIONS
+            14 CERTIFICATES
           </span>
         </div>
-
       </div>
+
+      {/* Same-page certificate viewer */}
+      {viewerImage && (
+        <div
+          className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/95 p-4 md:p-10"
+          onClick={() => setViewerImage(null)}
+        >
+          <button
+            type="button"
+            onClick={() => setViewerImage(null)}
+            aria-label="Close certificate viewer"
+            className="absolute right-5 top-5 z-10 rounded-full border border-white/20 bg-white/10 p-3 text-white hover:bg-blue-600"
+          >
+            <X size={24} />
+          </button>
+
+          {viewerIsEY && (
+            <button
+              type="button"
+              onClick={(event) => {
+                event.stopPropagation();
+                previousEY();
+              }}
+              aria-label="Previous certificate"
+              className="absolute left-3 z-10 rounded-full border border-white/20 bg-white/10 p-3 text-white hover:bg-blue-600 md:left-8"
+            >
+              <ChevronLeft size={28} />
+            </button>
+          )}
+
+          <img
+            src={viewerIsEY ? eyCertificates[eyIndex] : viewerImage}
+            alt="Certificate preview"
+            className="max-h-[85vh] max-w-[85vw] rounded-lg object-contain"
+            onClick={(event) => event.stopPropagation()}
+          />
+
+          {viewerIsEY && (
+            <button
+              type="button"
+              onClick={(event) => {
+                event.stopPropagation();
+                nextEY();
+              }}
+              aria-label="Next certificate"
+              className="absolute right-3 z-10 rounded-full border border-white/20 bg-white/10 p-3 text-white hover:bg-blue-600 md:right-8"
+            >
+              <ChevronRight size={28} />
+            </button>
+          )}
+
+          {viewerIsEY && (
+            <span className="absolute bottom-5 rounded-full bg-white/10 px-5 py-2 text-sm text-white">
+              EY Certificate {eyIndex + 1} / 12
+            </span>
+          )}
+        </div>
+      )}
     </section>
   );
 }

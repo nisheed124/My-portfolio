@@ -289,18 +289,7 @@ export const About: React.FC = () => {
         },
       });
 
-      gsap.from(skillsRef.current?.children || [], {
-        y: 30,
-        scale: 0.9,
-        opacity: 0,
-        stagger: 0.09,
-        duration: 0.65,
-        ease: 'back.out(1.5)',
-        scrollTrigger: {
-          trigger: skillsRef.current,
-          start: 'top 85%',
-        },
-      });
+      
 
       // Recalculate scroll positions after layout
       requestAnimationFrame(() => ScrollTrigger.refresh());

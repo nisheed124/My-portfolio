@@ -154,7 +154,7 @@ export default function MyJourney() {
     <section
       ref={sectionRef}
       id="journey"
-      className="relative overflow-hidden bg-[#07090f] px-5 py-28 text-white sm:px-8 lg:px-16"
+      className="relative overflow-hidden bg-[#07090f] px-5 pt-20 pb-16 text-white sm:px-8 lg:px-16"
     >
       {/* Background effects */}
       <div className="journey-glow pointer-events-none absolute left-[-120px] top-40 h-80 w-80 rounded-full bg-blue-600/10 blur-[120px]" />
@@ -162,7 +162,7 @@ export default function MyJourney() {
 
       <div className="relative z-10 mx-auto max-w-7xl">
         {/* Heading */}
-        <div className="journey-heading mb-24 text-center">
+        <div className="journey-heading mb-16 text-center">
           <p className="mb-4 text-xs font-semibold tracking-[0.4em] text-blue-400">
             THE PATH SO FAR
           </p>
@@ -192,6 +192,7 @@ export default function MyJourney() {
               strokeWidth="3"
               strokeOpacity="0.18"
             />
+
             <path
               ref={pathRef}
               d="M500 0 C500 100 270 100 270 230 S730 350 730 480 S270 600 270 730 S730 850 730 980 L730 1100"
@@ -199,6 +200,7 @@ export default function MyJourney() {
               strokeWidth="3"
               strokeLinecap="round"
             />
+
             <defs>
               <linearGradient
                 id="journeyGradient"
@@ -218,7 +220,7 @@ export default function MyJourney() {
           {/* Mobile timeline line */}
           <div className="absolute bottom-0 left-[15px] top-0 w-px bg-gradient-to-b from-blue-500 via-cyan-400 to-transparent md:hidden" />
 
-          <div className="relative space-y-16 md:space-y-24">
+          <div className="relative space-y-12 md:space-y-16">
             {journey.map((item) => {
               const Icon = item.icon;
 
@@ -297,10 +299,11 @@ export default function MyJourney() {
         </div>
 
         {/* Closing statement */}
-        <div className="mt-28 text-center">
+        <div className="mt-16 text-center">
           <p className="text-sm tracking-[0.25em] text-gray-500">
             THE JOURNEY CONTINUES
           </p>
+
           <h3 className="mt-4 text-2xl font-semibold sm:text-4xl">
             Learning. Growing. <span className="text-blue-400">Evolving.</span>
           </h3>

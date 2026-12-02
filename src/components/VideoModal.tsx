@@ -1,6 +1,12 @@
-import React, { useEffect, useRef } from 'react';
+
+import React, { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, ChevronLeft, ChevronRight, ExternalLink } from 'lucide-react';
+import {
+  X,
+  ChevronLeft,
+  ChevronRight,
+  ExternalLink,
+} from 'lucide-react';
 import type { Project } from '../data/portfolioData';
 
 interface VideoModalProps {
@@ -10,30 +16,70 @@ interface VideoModalProps {
   onInquire: (project: Project) => void;
 }
 
-export const VideoModal: React.FC<VideoModalProps> = ({ project, onClose, onNavigate, onInquire }) => {
+const attendanceImages = [
+  '/assets/thumbnails/attendance-leave.png',
+  '/assets/thumbnails/attendance-dashboard.png',
+  '/assets/thumbnails/attendance-register.png',
+];
+
+export const VideoModal: React.FC<VideoModalProps> = ({
+  project,
+  onClose,
+  onNavigate,
+  onInquire,
+}) => {
   const dialogRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
-  const isOpen = project !== null;
 
-  // Lock scroll, trap focus, handle keys, and return focus to the card that opened the modal
+  const [imageIndex, setImageIndex] = useState(0);
+
+  const isOpen = project !== null;
+  const isAttendance = project?.id === 'attendance-system';
+
+  useEffect(() => {
+    setImageIndex(0);
+  }, [project?.id]);
+
   useEffect(() => {
     if (!isOpen) return;
+
     const previouslyFocused = document.activeElement as HTMLElement | null;
     const previousOverflow = document.body.style.overflow;
+
     document.body.style.overflow = 'hidden';
     closeRef.current?.focus();
 
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
-      if (e.key === 'ArrowRight') onNavigate(1);
-      if (e.key === 'ArrowLeft') onNavigate(-1);
+
+      if (e.key === 'ArrowRight') {
+        if (isAttendance) {
+          setImageIndex((prev) => (prev + 1) % attendanceImages.length);
+        } else {
+          onNavigate(1);
+        }
+      }
+
+      if (e.key === 'ArrowLeft') {
+        if (isAttendance) {
+          setImageIndex((prev) =>
+            (prev - 1 + attendanceImages.length) % attendanceImages.length
+          );
+        } else {
+          onNavigate(-1);
+        }
+      }
+
       if (e.key === 'Tab' && dialogRef.current) {
         const focusable = dialogRef.current.querySelectorAll<HTMLElement>(
-          'button, a[href], video[controls], [tabindex]:not([tabindex="-1"])',
+          'button, a[href], video[controls], [tabindex]:not([tabindex="-1"])'
         );
+
         if (focusable.length === 0) return;
+
         const first = focusable[0];
         const last = focusable[focusable.length - 1];
+
         if (e.shiftKey && document.activeElement === first) {
           e.preventDefault();
           last.focus();
@@ -43,13 +89,25 @@ export const VideoModal: React.FC<VideoModalProps> = ({ project, onClose, onNavi
         }
       }
     };
+
     window.addEventListener('keydown', onKey);
+
     return () => {
       window.removeEventListener('keydown', onKey);
       document.body.style.overflow = previousOverflow;
       previouslyFocused?.focus();
     };
-  }, [isOpen, onClose, onNavigate]);
+  }, [isOpen, isAttendance, onClose, onNavigate]);
+
+  const previousImage = () => {
+    setImageIndex((prev) =>
+      (prev - 1 + attendanceImages.length) % attendanceImages.length
+    );
+  };
+
+  const nextImage = () => {
+    setImageIndex((prev) => (prev + 1) % attendanceImages.length);
+  };
 
   return (
     <AnimatePresence>
@@ -74,11 +132,17 @@ export const VideoModal: React.FC<VideoModalProps> = ({ project, onClose, onNavi
             transition={{ duration: 0.25 }}
             className="glass glass-strong relative z-10 flex max-h-[92dvh] w-full max-w-4xl flex-col overflow-hidden rounded-3xl border-[#ff334b]/35 shadow-2xl shadow-red-950/50"
           >
+            {/* Header */}
             <div className="flex items-center justify-between border-b border-white/10 bg-white/[0.04] px-5 py-3.5">
               <div className="flex min-w-0 items-center gap-3">
-                <span className="glass-chip-red shrink-0 rounded-full px-3 py-1 text-xs font-bold text-white">{project.category}</span>
-                <h3 className="truncate text-base font-bold text-white">{project.title}</h3>
+                <span className="glass-chip-red shrink-0 rounded-full px-3 py-1 text-xs font-bold text-white">
+                  {project.category}
+                </span>
+                <h3 className="truncate text-base font-bold text-white">
+                  {project.title}
+                </h3>
               </div>
+
               <div className="flex items-center gap-2">
                 <button
                   type="button"
@@ -88,6 +152,7 @@ export const VideoModal: React.FC<VideoModalProps> = ({ project, onClose, onNavi
                 >
                   <ChevronLeft className="h-5 w-5" />
                 </button>
+
                 <button
                   type="button"
                   onClick={() => onNavigate(1)}
@@ -96,6 +161,7 @@ export const VideoModal: React.FC<VideoModalProps> = ({ project, onClose, onNavi
                 >
                   <ChevronRight className="h-5 w-5" />
                 </button>
+
                 <button
                   ref={closeRef}
                   type="button"
@@ -108,11 +174,47 @@ export const VideoModal: React.FC<VideoModalProps> = ({ project, onClose, onNavi
               </div>
             </div>
 
+            {/* Project Preview */}
             <div className="relative flex aspect-video w-full items-center justify-center bg-black">
-              {project.embedUrl ? (
+
+              {isAttendance ? (
+                <>
+                  <img
+                    key={imageIndex}
+                    src={attendanceImages[imageIndex]}
+                    alt={`Attendance Monitoring System screenshot ${imageIndex + 1}`}
+                    draggable={false}
+                    className="h-full w-full object-contain"
+                  />
+
+                  {/* Image Previous */}
+                  <button
+                    type="button"
+                    onClick={previousImage}
+                    aria-label="Previous screenshot"
+                    className="absolute left-3 top-1/2 -translate-y-1/2 rounded-full bg-black/70 p-3 text-white hover:bg-blue-600 transition"
+                  >
+                    <ChevronLeft className="h-6 w-6" />
+                  </button>
+
+                  {/* Image Next */}
+                  <button
+                    type="button"
+                    onClick={nextImage}
+                    aria-label="Next screenshot"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full bg-black/70 p-3 text-white hover:bg-blue-600 transition"
+                  >
+                    <ChevronRight className="h-6 w-6" />
+                  </button>
+
+                  {/* Image Counter */}
+                  <div className="absolute bottom-3 left-1/2 -translate-x-1/2 rounded-full bg-black/75 px-4 py-2 text-sm font-semibold text-white">
+                    {imageIndex + 1} / {attendanceImages.length}
+                  </div>
+                </>
+              ) : project.embedUrl ? (
                 <iframe
                   key={project.id}
-                  // YouTube links: append autoplay=1&mute=0 — Drive preview URLs pass through unchanged
                   src={
                     project.embedUrl.includes('youtube.com/embed')
                       ? `${project.embedUrl}?autoplay=1&rel=0&modestbranding=1`
@@ -139,7 +241,7 @@ export const VideoModal: React.FC<VideoModalProps> = ({ project, onClose, onNavi
                   src={project.poster}
                   alt={`${project.title} preview`}
                   draggable={false}
-                  className="h-full w-full object-cover"
+                  className="h-full w-full object-contain"
                 />
               ) : (
                 <p className="px-6 text-center text-sm text-gray-300">
@@ -148,19 +250,27 @@ export const VideoModal: React.FC<VideoModalProps> = ({ project, onClose, onNavi
               )}
             </div>
 
+            {/* Project Details */}
             <div className="flex flex-col items-start justify-between gap-4 border-t border-white/10 bg-white/[0.04] p-5 sm:flex-row sm:items-center">
               <div>
-                <p className="text-sm leading-relaxed text-gray-100 sm:text-base">{project.description ?? `${project.title}, ${project.subtitle}`}</p>
+                <p className="text-sm leading-relaxed text-gray-100 sm:text-base">
+                  {project.description ?? `${project.title}, ${project.subtitle}`}
+                </p>
+
                 {project.tags && project.tags.length > 0 && (
                   <ul className="mt-3 flex flex-wrap gap-2">
-                    {project.tags.map((t) => (
-                      <li key={t} className="glass-chip rounded-full px-3 py-1 text-xs font-medium text-gray-100">
-                        {t}
+                    {project.tags.map((tag) => (
+                      <li
+                        key={tag}
+                        className="glass-chip rounded-full px-3 py-1 text-xs font-medium text-gray-100"
+                      >
+                        {tag}
                       </li>
                     ))}
                   </ul>
                 )}
               </div>
+
               <div className="flex flex-wrap items-center gap-2.5 shrink-0">
                 {project.liveUrl && (
                   <a
@@ -169,10 +279,11 @@ export const VideoModal: React.FC<VideoModalProps> = ({ project, onClose, onNavi
                     rel="noopener noreferrer"
                     className="glass-chip inline-flex items-center gap-1.5 rounded-full px-4 py-3 text-xs font-bold text-gray-200 hover:text-white"
                   >
-                    <span>View Live</span>
+                    View Live
                     <ExternalLink className="h-3.5 w-3.5 text-red-400" />
                   </a>
                 )}
+
                 {project.repoUrl && (
                   <a
                     href={project.repoUrl}
@@ -180,10 +291,11 @@ export const VideoModal: React.FC<VideoModalProps> = ({ project, onClose, onNavi
                     rel="noopener noreferrer"
                     className="glass-chip inline-flex items-center gap-1.5 rounded-full px-4 py-3 text-xs font-bold text-gray-200 hover:text-white"
                   >
-                    <span>View Code</span>
+                    View Code
                     <ExternalLink className="h-3.5 w-3.5 text-red-400" />
                   </a>
                 )}
+
                 {project.driveUrl && (
                   <a
                     href={project.driveUrl}
@@ -191,16 +303,19 @@ export const VideoModal: React.FC<VideoModalProps> = ({ project, onClose, onNavi
                     rel="noopener noreferrer"
                     className="glass-chip inline-flex items-center gap-1.5 rounded-full px-4 py-3 text-xs font-bold text-gray-200 hover:text-white"
                   >
-                    <span>Watch in Drive</span>
+                    Watch in Drive
                     <ExternalLink className="h-3.5 w-3.5 text-red-400" />
                   </a>
                 )}
+
                 <a
                   href="#contact"
                   onClick={() => onInquire(project)}
                   className="glass-red rounded-full px-5 py-3 text-xs font-bold uppercase tracking-wider text-white"
                 >
-                  {project.kind === 'software' ? 'Discuss Project' : 'Request Project'}
+                  {project.kind === 'software'
+                    ? 'Discuss Project'
+                    : 'Request Project'}
                 </a>
               </div>
             </div>

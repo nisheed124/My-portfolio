@@ -37,12 +37,12 @@ export const Skills: React.FC = () => {
     <section
       id="skills"
       ref={sectionRef}
-      className="w-full bg-[#08090d] text-white py-24 px-6 md:px-16 lg:px-24"
+      className="w-full bg-[#08090d] text-white pt-16 pb-14 px-6 md:px-16 lg:px-24"
     >
       <div className="max-w-6xl mx-auto">
 
         {/* Heading */}
-        <div className="mb-14">
+        <div className="mb-10">
           <p className="text-cyan-400 text-xs uppercase tracking-[0.3em] mb-4">
             What I Work With
           </p>
@@ -98,7 +98,7 @@ export const Skills: React.FC = () => {
           ))}
         </div>
 
-        <div className="mt-10 text-xs text-gray-600 uppercase tracking-widest">
+        <div className="mt-8 text-xs text-gray-600 uppercase tracking-widest">
           Technical & Professional Skills
         </div>
 

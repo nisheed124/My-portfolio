@@ -38,175 +38,141 @@ export const About: React.FC = () => {
     if (reducedMotion) return;
 
     const ctx = gsap.context(() => {
-      const desktop = window.matchMedia('(min-width: 1024px)').matches;
 
-      // Heading entrance
-      gsap.from('.about-kicker', {
-        y: 25,
-        opacity: 0,
-        duration: 0.7,
-        ease: 'power3.out',
-        scrollTrigger: {
-          trigger: titleRef.current,
-          start: 'top 85%',
-        },
-      });
-
-      gsap.from('.about-title-word', {
-        yPercent: 120,
-        rotateX: -35,
-        opacity: 0,
-        duration: 1,
-        stagger: 0.15,
-        ease: 'power4.out',
-        scrollTrigger: {
-          trigger: titleRef.current,
-          start: 'top 80%',
-        },
-      });
-
-      // Cinematic pinned stage on desktop
-      if (desktop) {
-        const cinematic = gsap.timeline({
-          scrollTrigger: {
-            trigger: stage,
-            start: 'top top',
-            end: '+=1150',
-            scrub: 1,
-            pin: true,
-            anticipatePin: 1,
-            invalidateOnRefresh: true,
-          },
-        });
-
-        cinematic
-          .fromTo(
-            '.about-portrait-frame',
-            {
-              scale: 0.68,
-              rotationY: -18,
-              y: 70,
-              borderRadius: '35px',
-            },
-            {
-              scale: 1,
-              rotationY: 0,
-              y: 0,
-              borderRadius: '18px',
-              ease: 'none',
-            },
-            0
-          )
-          .fromTo(
-            '.about-cinematic-heading',
-            {
-              y: 80,
-              opacity: 0,
-              filter: 'blur(12px)',
-            },
-            {
-              y: 0,
-              opacity: 1,
-              filter: 'blur(0px)',
-              ease: 'none',
-            },
-            0.12
-          )
-          .fromTo(
-            '.about-cinematic-description',
-            {
-              y: 65,
-              opacity: 0,
-              filter: 'blur(8px)',
-            },
-            {
-              y: 0,
-              opacity: 1,
-              filter: 'blur(0px)',
-              ease: 'none',
-            },
-            0.28
-          )
-          .fromTo(
-            '.about-light-sweep',
-            {
-              xPercent: -160,
-              opacity: 0,
-            },
-            {
-              xPercent: 160,
-              opacity: 1,
-              ease: 'none',
-            },
-            0.18
-          )
-          .fromTo(
-            '.about-cinematic-card',
-            {
-              x: 100,
-              opacity: 0,
-              rotate: 7,
-            },
-            {
-              x: 0,
-              opacity: 1,
-              rotate: 0,
-              stagger: 0.12,
-              ease: 'none',
-            },
-            0.38
-          )
-          .fromTo(
-            '.about-cinematic-bottom',
-            {
-              y: 45,
-              opacity: 0,
-            },
-            {
-              y: 0,
-              opacity: 1,
-              ease: 'none',
-            },
-            0.58
-          );
-      } else {
-        // Mobile and tablet: no pinned scroll stage
-        gsap.from('.about-portrait-frame', {
-          y: 50,
-          scale: 0.88,
+      // ABOUT MYSELF heading animation - plays once
+      gsap.fromTo(
+        '.about-kicker',
+        {
+          y: 25,
           opacity: 0,
-          duration: 1,
-          ease: 'power3.out',
-          scrollTrigger: {
-            trigger: stage,
-            start: 'top 80%',
-          },
-        });
-
-        gsap.from('.about-cinematic-card', {
-          x: 35,
-          opacity: 0,
-          stagger: 0.15,
+        },
+        {
+          y: 0,
+          opacity: 1,
           duration: 0.7,
           ease: 'power3.out',
           scrollTrigger: {
-            trigger: stage,
-            start: 'top 70%',
+            trigger: titleRef.current,
+            start: 'top 85%',
+            once: true,
           },
-        });
+        }
+      );
 
-        gsap.from('.about-cinematic-heading, .about-cinematic-description', {
-          y: 35,
+      gsap.fromTo(
+        '.about-title-word',
+        {
+          yPercent: 120,
+          rotateX: -35,
           opacity: 0,
-          stagger: 0.2,
-          duration: 0.8,
-          ease: 'power3.out',
+        },
+        {
+          yPercent: 0,
+          rotateX: 0,
+          opacity: 1,
+          duration: 1,
+          stagger: 0.15,
+          ease: 'power4.out',
           scrollTrigger: {
-            trigger: stage,
-            start: 'top 65%',
+            trigger: titleRef.current,
+            start: 'top 80%',
+            once: true,
           },
-        });
-      }
+        }
+      );
+
+      // All About content entrance animation
+      // Plays once when scrolling down and never reverses
+      const aboutTimeline = gsap.timeline({
+        scrollTrigger: {
+          trigger: stage,
+          start: 'top 75%',
+          once: true,
+        },
+      });
+
+      aboutTimeline
+        .fromTo(
+          '.about-portrait-frame',
+          {
+            scale: 0.75,
+            rotationY: -18,
+            y: 60,
+            opacity: 0,
+          },
+          {
+            scale: 1,
+            rotationY: 0,
+            y: 0,
+            opacity: 1,
+            duration: 1.2,
+            ease: 'power3.out',
+          },
+          0
+        )
+        .fromTo(
+          '.about-cinematic-heading',
+          {
+            y: 60,
+            opacity: 0,
+            filter: 'blur(10px)',
+          },
+          {
+            y: 0,
+            opacity: 1,
+            filter: 'blur(0px)',
+            duration: 0.9,
+            stagger: 0.12,
+            ease: 'power3.out',
+          },
+          0.2
+        )
+        .fromTo(
+          '.about-cinematic-description',
+          {
+            y: 45,
+            opacity: 0,
+          },
+          {
+            y: 0,
+            opacity: 1,
+            duration: 0.9,
+            ease: 'power3.out',
+          },
+          0.4
+        )
+        .fromTo(
+          '.about-cinematic-card',
+          {
+            x: 60,
+            opacity: 0,
+            rotate: 7,
+          },
+          {
+            x: 0,
+            opacity: 1,
+            rotate: 0,
+            duration: 0.8,
+            stagger: 0.15,
+            ease: 'power3.out',
+          },
+          0.5
+        )
+        .fromTo(
+          '.about-cinematic-bottom',
+          {
+            y: 35,
+            opacity: 0,
+          },
+          {
+            y: 0,
+            opacity: 1,
+            duration: 0.8,
+            stagger: 0.15,
+            ease: 'power3.out',
+          },
+          0.7
+        );
 
       // Background animation
       gsap.to('.about-orbit-one', {
@@ -242,6 +208,7 @@ export const About: React.FC = () => {
         ease: 'sine.inOut',
       });
 
+      // Background text movement
       gsap.to('.about-background-text', {
         xPercent: -20,
         ease: 'none',
@@ -276,23 +243,9 @@ export const About: React.FC = () => {
         });
       });
 
-      // Stats and skill cards
-      gsap.from(statsRef.current?.children || [], {
-        y: 35,
-        opacity: 0,
-        stagger: 0.15,
-        duration: 0.7,
-        ease: 'power3.out',
-        scrollTrigger: {
-          trigger: statsRef.current,
-          start: 'top 85%',
-        },
-      });
-
-      
-
-      // Recalculate scroll positions after layout
+      // Refresh scroll positions after layout
       requestAnimationFrame(() => ScrollTrigger.refresh());
+
     }, section);
 
     return () => ctx.revert();
@@ -355,6 +308,7 @@ export const About: React.FC = () => {
       {/* Background effects */}
       <div className="pointer-events-none absolute inset-0 overflow-hidden">
         <div className="about-light-one absolute -left-48 top-20 h-[550px] w-[550px] rounded-full bg-blue-600/20 blur-[150px]" />
+
         <div className="about-light-two absolute -right-48 bottom-0 h-[500px] w-[500px] rounded-full bg-cyan-500/15 blur-[150px]" />
 
         <div
@@ -403,7 +357,7 @@ export const About: React.FC = () => {
         </p>
       </div>
 
-      {/* Cinematic pinned stage */}
+      {/* Cinematic content stage */}
       <div
         ref={stageRef}
         className="relative z-10 flex min-h-[100svh] items-center overflow-hidden px-6 py-20 md:px-12 lg:min-h-[100svh] lg:py-0"
@@ -446,9 +400,11 @@ export const About: React.FC = () => {
                     <span className="mb-3 block text-[10px] font-bold uppercase tracking-[0.3em] text-blue-300">
                       PROFILE / 2026
                     </span>
+
                     <h3 className="text-3xl font-black uppercase tracking-tight text-white md:text-4xl">
                       {SITE.name}
                     </h3>
+
                     <p className="mt-2 text-sm text-gray-300">
                       {ABOUT.portraitCaption}
                     </p>
@@ -461,10 +417,15 @@ export const About: React.FC = () => {
                 <span className="mb-3 flex h-9 w-9 items-center justify-center rounded-lg bg-blue-500/20 text-xl text-blue-300">
                   ✦
                 </span>
+
                 <p className="text-[10px] font-bold uppercase tracking-widest text-gray-500">
                   Education
                 </p>
-                <p className="mt-1 text-sm font-bold text-white">MBA Student</p>
+
+                <p className="mt-1 text-sm font-bold text-white">
+                  MBA Student
+                </p>
+
                 <p className="mt-1 text-[10px] text-gray-400">
                   Lovely Professional University
                 </p>
@@ -474,10 +435,15 @@ export const About: React.FC = () => {
                 <span className="mb-3 flex h-9 w-9 items-center justify-center rounded-lg bg-cyan-500/15 text-xl text-cyan-300">
                   ◈
                 </span>
+
                 <p className="text-[10px] font-bold uppercase tracking-widest text-gray-500">
                   Academic background
                 </p>
-                <p className="mt-1 text-sm font-bold text-white">Data Science</p>
+
+                <p className="mt-1 text-sm font-bold text-white">
+                  Data Science
+                </p>
+
                 <p className="mt-1 text-[10px] text-gray-400">
                   BCA Graduate · 2025
                 </p>
@@ -489,6 +455,7 @@ export const About: React.FC = () => {
           <div className="lg:col-span-7">
             <div className="about-cinematic-heading mb-6 flex items-center gap-3">
               <span className="h-px w-9 bg-blue-500" />
+
               <span className="text-xs font-bold uppercase tracking-[0.3em] text-blue-400">
                 My Background
               </span>
@@ -496,7 +463,9 @@ export const About: React.FC = () => {
 
             <h3 className="about-cinematic-heading mb-7 text-4xl font-bold leading-tight tracking-tight md:text-6xl">
               People. Creativity.
-              <span className="block text-blue-400">Data. Business.</span>
+              <span className="block text-blue-400">
+                Data. Business.
+              </span>
             </h3>
 
             <div className="about-cinematic-description max-w-2xl space-y-5">
@@ -525,8 +494,12 @@ export const About: React.FC = () => {
                     >
                       0
                     </span>
-                    <span className="text-blue-500">{stat.suffix}</span>
+
+                    <span className="text-blue-500">
+                      {stat.suffix}
+                    </span>
                   </p>
+
                   <p className="mt-3 text-[10px] font-bold uppercase leading-5 tracking-wider text-gray-500 md:text-xs">
                     {stat.label}
                   </p>
@@ -540,19 +513,27 @@ export const About: React.FC = () => {
                 <h4 className="text-xs font-bold uppercase tracking-[0.25em] text-gray-400">
                   Tools & Technologies
                 </h4>
-                <span className="text-xs text-blue-400">My toolkit ↗</span>
+
+                <span className="text-xs text-blue-400">
+                  My toolkit ↗
+                </span>
               </div>
 
-              <div ref={skillsRef} className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+              <div
+                ref={skillsRef}
+                className="grid grid-cols-2 gap-3 sm:grid-cols-3"
+              >
                 {ABOUT.technologies.map((skill, index) => (
                   <div
                     key={skill}
                     className="group relative overflow-hidden rounded-xl border border-white/10 bg-white/[0.035] p-4 transition-all duration-300 hover:-translate-y-2 hover:border-blue-400/50 hover:bg-blue-500/[0.08] hover:shadow-[0_15px_40px_rgba(37,99,235,.12)]"
                   >
                     <div className="absolute -right-6 -top-6 h-20 w-20 rounded-full bg-blue-500/10 blur-2xl transition-all duration-500 group-hover:bg-blue-400/30" />
+
                     <span className="relative mb-4 block text-2xl text-blue-300 transition-transform duration-300 group-hover:scale-125">
                       {icons[index % icons.length]}
                     </span>
+
                     <span className="relative text-xs font-semibold text-gray-300 transition-colors group-hover:text-white md:text-sm">
                       {skill}
                     </span>
@@ -585,9 +566,11 @@ export const About: React.FC = () => {
       {/* Bottom transition */}
       <div className="relative z-10 mx-auto flex max-w-7xl items-center gap-5 px-6 pb-20 md:px-12">
         <span className="h-px flex-1 bg-gradient-to-r from-transparent via-blue-500/40 to-transparent" />
+
         <span className="text-[10px] font-bold uppercase tracking-[0.35em] text-gray-600">
           More about my journey
         </span>
+
         <span className="h-px flex-1 bg-gradient-to-r from-transparent via-blue-500/40 to-transparent" />
       </div>
     </section>
